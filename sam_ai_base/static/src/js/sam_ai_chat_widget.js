@@ -20,6 +20,9 @@ var _t = core._t;
 // Global state
 var samChatInstance = null;
 
+// Storage key for persistence
+var SAM_STORAGE_KEY = 'sam_ai_chat_state';
+
 // ============================================================================
 // SAM AI CHAT CORE - Vanilla JS Implementation
 // ============================================================================
@@ -28,8 +31,8 @@ var SamAIChatCore = function(container, options) {
     this.container = container;
     this.options = options || {};
 
-    // State management
-    this.state = {
+    // Default state
+    var defaultState = {
         // Conversations - id is local UI id, dbId is backend database id (null until saved)
         conversations: [{
             id: 1,
@@ -62,6 +65,22 @@ var SamAIChatCore = function(container, options) {
         contextData: null
     };
 
+    // Try to restore state from localStorage
+    this.state = this._loadState() || defaultState;
+
+    // Always reset transient state
+    this.state.isProcessing = false;
+    this.state.editingTabId = null;
+    this.state.inputText = '';
+
+    // Load messages for active conversation
+    var activeConv = this.state.conversations.find(function(c) {
+        return c.id === this.state.activeConversationId;
+    }.bind(this));
+    if (activeConv) {
+        this.state.messages = activeConv.messages || [];
+    }
+
     this.init();
 };
 
@@ -70,7 +89,51 @@ SamAIChatCore.prototype = {
         this._eventsBound = false;
         this.render();
         this._detectContext();
-        console.log('[SAM AI] Chat Core initialized');
+        console.log('[SAM AI] Chat Core initialized with', this.state.conversations.length, 'conversation(s)');
+    },
+
+    // ========================================================================
+    // STATE PERSISTENCE
+    // ========================================================================
+
+    _loadState: function() {
+        try {
+            var saved = localStorage.getItem(SAM_STORAGE_KEY);
+            if (saved) {
+                var state = JSON.parse(saved);
+                console.log('[SAM AI] Restored state from localStorage');
+                return state;
+            }
+        } catch (e) {
+            console.warn('[SAM AI] Could not load state from localStorage:', e);
+        }
+        return null;
+    },
+
+    _saveState: function() {
+        try {
+            // Create a copy of state without transient data
+            var stateToSave = {
+                conversations: this.state.conversations,
+                activeConversationId: this.state.activeConversationId,
+                nextConversationId: this.state.nextConversationId,
+                splitScreenActive: this.state.splitScreenActive,
+                currentModel: this.state.currentModel
+                // Don't save: isProcessing, editingTabId, inputText, contextData, messages (stored in conversations)
+            };
+            localStorage.setItem(SAM_STORAGE_KEY, JSON.stringify(stateToSave));
+        } catch (e) {
+            console.warn('[SAM AI] Could not save state to localStorage:', e);
+        }
+    },
+
+    _clearState: function() {
+        try {
+            localStorage.removeItem(SAM_STORAGE_KEY);
+            console.log('[SAM AI] State cleared from localStorage');
+        } catch (e) {
+            console.warn('[SAM AI] Could not clear state:', e);
+        }
     },
 
     // ========================================================================
@@ -372,6 +435,7 @@ SamAIChatCore.prototype = {
         this.state.messages = [];
         this.state.inputText = '';
 
+        this._saveState();  // Persist state
         this.render();
     },
 
@@ -390,6 +454,7 @@ SamAIChatCore.prototype = {
         if (newConv) {
             this.state.activeConversationId = convId;
             this.state.messages = newConv.messages || [];
+            this._saveState();  // Persist state
             this.render();
         }
     },
@@ -411,6 +476,7 @@ SamAIChatCore.prototype = {
                 this.state.messages = newActive.messages || [];
             }
 
+            this._saveState();  // Persist state
             this.render();
         }
     },
@@ -432,11 +498,13 @@ SamAIChatCore.prototype = {
         }
 
         this.state.editingTabId = null;
+        this._saveState();  // Persist state
         this.render();
     },
 
     toggleSplitScreen: function() {
         this.state.splitScreenActive = !this.state.splitScreenActive;
+        this._saveState();  // Persist state
         this.render();
     },
 
@@ -540,8 +608,13 @@ SamAIChatCore.prototype = {
                     content: result.error || 'Sorry, something went wrong.',
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 });
+                // Also update conversation on error
+                if (currentConv) {
+                    currentConv.messages = self.state.messages.slice();
+                }
             }
 
+            self._saveState();  // Persist state after receiving response
             self.render();
 
         }).guardedCatch(function(error) {
@@ -557,6 +630,13 @@ SamAIChatCore.prototype = {
                 timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             });
 
+            // Update conversation with error message
+            var currentConv = self.getCurrentConversation();
+            if (currentConv) {
+                currentConv.messages = self.state.messages.slice();
+            }
+
+            self._saveState();  // Persist state even on error
             self.render();
         });
     },

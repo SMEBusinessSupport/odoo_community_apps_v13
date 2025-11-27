@@ -51,4 +51,6 @@ Based on the SAM AI V3 architecture, ported to Odoo 13.
     'application': True,
     'auto_install': False,
     'sequence': 100,
+    'post_init_hook': 'post_init_hook',
+    'uninstall_hook': 'uninstall_hook',
 }

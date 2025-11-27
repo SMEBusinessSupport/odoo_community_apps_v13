@@ -333,9 +333,20 @@ class AIConversation(models.Model):
 
     @api.constrains('context_model', 'context_id')
     def _check_context(self):
-        """Validate that context_model and context_id are both set or both empty"""
+        """
+        Validate context consistency.
+
+        Allowed combinations:
+        - Both empty (general conversation)
+        - Model only (viewing a list/kanban without specific record)
+        - Both set (viewing a specific record)
+
+        NOT allowed:
+        - Record ID without model (makes no sense)
+        """
         for record in self:
-            if bool(record.context_model) != bool(record.context_id):
+            # Only invalid case: context_id is set but context_model is not
+            if record.context_id and not record.context_model:
                 raise ValidationError(
-                    'Context model and context ID must both be set or both be empty'
+                    'Context record ID cannot be set without a context model'
                 )

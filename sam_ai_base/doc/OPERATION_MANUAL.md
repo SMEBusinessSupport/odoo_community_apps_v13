@@ -10,16 +10,17 @@
 ## Table of Contents
 
 1. [Introduction](#1-introduction)
-2. [Installation](#2-installation)
-3. [Initial Configuration](#3-initial-configuration)
-   - 3.1 [Setting Up an AI Provider](#31-setting-up-an-ai-provider)
-   - 3.2 [Configuring AI Persona](#32-configuring-ai-persona)
-   - 3.3 [Environment Insights](#33-environment-insights)
-4. [Using the Chat Interface](#4-using-the-chat-interface)
-5. [Managing Conversations](#5-managing-conversations)
-6. [Administration & Monitoring](#6-administration--monitoring)
-7. [Troubleshooting](#7-troubleshooting)
-8. [Technical Reference](#8-technical-reference)
+2. [How SAM AI Helps Busy Business Owners](#how-sam-ai-helps-busy-business-owners)
+3. [Installation](#2-installation)
+4. [Initial Configuration](#3-initial-configuration)
+   - 4.1 [Setting Up an AI Provider](#31-setting-up-an-ai-provider)
+   - 4.2 [Configuring AI Persona](#32-configuring-ai-persona)
+   - 4.3 [Environment Insights](#33-environment-insights)
+5. [Using the Chat Interface](#4-using-the-chat-interface)
+6. [Managing Conversations](#5-managing-conversations)
+7. [Administration & Monitoring](#6-administration--monitoring)
+8. [Troubleshooting](#7-troubleshooting)
+9. [Technical Reference](#8-technical-reference)
 
 ---
 
@@ -45,6 +46,10 @@ SAM AI Base is a streamlined AI chat module for Odoo 13 that integrates Claude (
 | Environment Insights | AI understands your Odoo installation |
 | Configurable Persona | Customize AI personality for your business |
 | Token Tracking | Monitor API usage and costs |
+| Session Persistence | Chat sessions persist across page navigation |
+| Multi-Tab Conversations | Work with multiple chat tabs simultaneously |
+| Split Screen Mode | Compare conversations side-by-side |
+| Auto-Refresh Insights | Environment knowledge updates automatically on module changes |
 
 ### Prerequisites
 
@@ -52,6 +57,83 @@ SAM AI Base is a streamlined AI chat module for Odoo 13 that integrates Claude (
 - Python 3.6+
 - Active API key from Anthropic (Claude) or OpenAI
 - Internet connectivity for API calls
+
+---
+
+## How SAM AI Helps Busy Business Owners
+
+SAM AI is designed to be your intelligent assistant that understands your Odoo system. Here's what SAM can help you with:
+
+### Daily Operations
+
+| Task | How SAM Helps |
+|------|---------------|
+| **Quick Data Lookups** | "How many open sales orders do I have?" - SAM knows your modules and can guide you |
+| **Process Questions** | "How do I create a purchase order?" - Step-by-step guidance contextual to your screen |
+| **Field Explanations** | "What does this field mean?" - SAM explains Odoo terminology |
+| **Navigation Help** | "Where do I find customer invoices?" - SAM knows your menu structure |
+
+### Decision Support
+
+| Scenario | Example Questions |
+|----------|-------------------|
+| **Sales Analysis** | "What should I look at to understand my best customers?" |
+| **Inventory Planning** | "How can I set up reordering rules for my products?" |
+| **Financial Queries** | "Explain the difference between draft and posted invoices" |
+| **HR Tasks** | "What's the process for onboarding a new employee?" |
+
+### Training & Onboarding
+
+| Use Case | How It Helps |
+|----------|--------------|
+| **New Staff Training** | SAM can explain any screen or process in plain language |
+| **Module Discovery** | "What can the Sales module do?" - Learn about installed features |
+| **Best Practices** | Ask for recommendations on Odoo workflows |
+| **Troubleshooting** | "Why can't I confirm this order?" - SAM helps diagnose issues |
+
+### Context-Aware Assistance
+
+SAM AI automatically knows where you are in Odoo:
+
+- **Viewing a Sales Order?** SAM knows the order details and can answer questions about it
+- **In the Inventory app?** SAM focuses its help on stock management
+- **Looking at a Customer?** SAM can help with partner-related tasks
+
+### Real-World Example Conversations
+
+**Scenario 1: Understanding a Screen**
+```
+You: "What am I looking at here?"
+SAM: "You're viewing the Sales Order list. This shows all your quotations
+      and confirmed orders. You can filter by status, customer, or date
+      using the search bar above."
+```
+
+**Scenario 2: Process Guidance**
+```
+You: "How do I give a customer a 10% discount?"
+SAM: "To apply a 10% discount, you can:
+      1. Open the sales order
+      2. Click on a product line
+      3. In the 'Discount %' field, enter 10
+      Alternatively, create a pricelist with automatic discounts."
+```
+
+**Scenario 3: Business Analysis**
+```
+You: "Which reports should I check weekly?"
+SAM: "Based on your installed modules, I'd recommend:
+      - Sales → Reporting → Sales Analysis (revenue trends)
+      - Inventory → Reporting → Stock Valuation (inventory health)
+      - Invoicing → Reporting → Invoice Analysis (cash flow)"
+```
+
+### Tips for Getting the Best from SAM
+
+1. **Be Specific**: "How do I add a product to SO001?" works better than "How do I add stuff?"
+2. **Ask Follow-ups**: SAM remembers the conversation, so ask clarifying questions
+3. **Use Context**: Navigate to the relevant screen before asking - SAM will know where you are
+4. **Multiple Tabs**: Use separate chat tabs for different topics (Sales questions vs HR questions)
 
 ---
 
@@ -255,6 +337,23 @@ A scheduled action automatically refreshes insights every 24 hours. You can also
 - Manually refresh anytime via the **Refresh Insights** button
 - Find the scheduled action at: **Settings → Technical → Scheduled Actions → SAM AI: Refresh Environment Insights**
 
+#### Step 3.3.6: Auto-Refresh on Module Changes
+
+SAM AI automatically updates its environment knowledge when modules are installed, upgraded, or uninstalled:
+
+| Event | What Happens |
+|-------|--------------|
+| **Module Installed** | Environment insights refresh to include new menus, models, and features |
+| **Module Upgraded** | Any changes to menus or models are captured |
+| **Module Uninstalled** | Removed items are cleared from SAM's knowledge |
+
+This means SAM always knows about your latest Odoo configuration without manual intervention.
+
+**Technical Details:**
+- Hooks into `ir.module.module` install/upgrade/uninstall methods
+- Uses `post_init_hook` to capture SAM AI's own menus after installation
+- Refresh is non-blocking and won't interfere with module operations
+
 ---
 
 ## 4. Using the Chat Interface
@@ -325,6 +424,41 @@ SAM AI automatically detects where you are in Odoo:
 
 **Conversation Naming:**
 - Conversations are auto-named based on the first message
+
+### 4.6 Session Persistence
+
+SAM AI remembers your chat sessions as you navigate around Odoo:
+
+| Feature | Description |
+|---------|-------------|
+| **Auto-Save** | Messages are automatically saved to browser storage |
+| **Survive Navigation** | Close the chat, navigate to another screen, reopen - your conversation is still there |
+| **Multiple Tabs** | All open conversation tabs are restored when you reopen the chat |
+| **Split Screen State** | Even split-screen mode is remembered |
+
+**How It Works:**
+- Chat state is stored in your browser's localStorage
+- Each message sent/received triggers an automatic save
+- When you open the chat bubble, previous state is restored
+- State persists until you clear browser data
+
+**To Start Fresh:**
+- Create a new conversation tab (click **+**)
+- Or clear your browser's localStorage for the Odoo domain
+
+### 4.7 Split Screen Mode
+
+Compare two conversations side-by-side:
+
+1. Click the **split screen** icon (columns icon) in the header or sidebar
+2. Two conversation panels appear
+3. Each panel can show a different conversation
+4. Click the icon again to return to single-panel mode
+
+**Use Cases:**
+- Compare AI responses for different questions
+- Reference a previous conversation while starting a new one
+- Train new staff by showing example conversations
 
 ---
 
@@ -540,6 +674,7 @@ print(result)
 sam_ai_base/
 ├── __init__.py
 ├── __manifest__.py
+├── hooks.py                           # Post-init & uninstall hooks
 ├── controllers/
 │   ├── __init__.py
 │   └── sam_ai_chat_controller.py      # HTTP endpoints
@@ -556,7 +691,8 @@ sam_ai_base/
 │   ├── ai_token_usage.py              # Usage tracking
 │   ├── ai_service.py                  # Core API service
 │   ├── ai_environment_insight.py      # Environment awareness
-│   └── ai_persona.py                  # Persona configuration
+│   ├── ai_persona.py                  # Persona configuration
+│   └── ir_module.py                   # Module install hooks
 ├── security/
 │   └── ir.model.access.csv            # Access rights
 ├── static/
@@ -566,7 +702,7 @@ sam_ai_base/
 │       ├── css/
 │       │   └── sam_ai_chat.css        # Chat styling
 │       └── js/
-│           └── sam_ai_chat_widget.js  # Chat frontend
+│           └── sam_ai_chat_widget.js  # Chat frontend (with localStorage)
 └── views/
     ├── assets.xml                     # Asset bundles
     ├── ai_conversation_views.xml      # Conversation views

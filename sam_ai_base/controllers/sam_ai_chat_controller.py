@@ -196,9 +196,11 @@ class SamAIChatController(http.Controller):
                 'model': None,
                 'record_id': None,
                 'action_id': None,
+                'action_name': None,
                 'view_type': None,
                 'menu_name': None,
                 'menu_id': None,
+                'menu_path': None,
             }
 
             # Parse Odoo 13 hash-based URLs
@@ -221,9 +223,20 @@ class SamAIChatController(http.Controller):
 
                 if 'action' in params:
                     try:
-                        context['action_id'] = int(params['action'])
+                        action_id = int(params['action'])
+                        context['action_id'] = action_id
+
+                        # Look up the action to get its name and related info
+                        action = request.env['ir.actions.act_window'].browse(action_id)
+                        if action.exists():
+                            context['action_name'] = action.name
+                            # If no model in URL, get it from the action
+                            if not context['model'] and action.res_model:
+                                context['model'] = action.res_model
                     except ValueError:
                         context['action_id'] = params['action']
+                    except Exception as e:
+                        _logger.warning("Could not look up action: %s" % e)
 
                 if 'view_type' in params:
                     context['view_type'] = params['view_type']
@@ -236,13 +249,21 @@ class SamAIChatController(http.Controller):
                             context['menu_name'] = menu.name
                             context['menu_id'] = menu_id
 
-                            # Find root menu
-                            root_menu = menu
-                            while root_menu.parent_id:
-                                root_menu = root_menu.parent_id
-                            context['root_menu_id'] = root_menu.id
-                    except:
-                        pass
+                            # Build full menu path (e.g., "Apps / App Store")
+                            menu_path = [menu.name]
+                            parent = menu.parent_id
+                            while parent:
+                                menu_path.insert(0, parent.name)
+                                parent = parent.parent_id
+                            context['menu_path'] = ' / '.join(menu_path)
+
+                            # Store root menu name
+                            context['root_menu'] = menu_path[0] if menu_path else None
+                    except Exception as e:
+                        _logger.warning("Could not look up menu: %s" % e)
+
+            # Build a human-readable location description
+            context['location_description'] = self._build_location_description(context)
 
             return {
                 'success': True,
@@ -256,6 +277,42 @@ class SamAIChatController(http.Controller):
                 'error': str(e),
                 'context': context
             }
+
+    def _build_location_description(self, context):
+        """Build a human-readable description of where the user is"""
+        parts = []
+
+        # Menu path is most informative
+        if context.get('menu_path'):
+            parts.append("Menu: %s" % context['menu_path'])
+        elif context.get('menu_name'):
+            parts.append("Menu: %s" % context['menu_name'])
+
+        # Action name
+        if context.get('action_name'):
+            parts.append("View: %s" % context['action_name'])
+
+        # Model and record
+        if context.get('model'):
+            model_desc = context['model']
+            # Try to get human-readable model name
+            try:
+                ir_model = request.env['ir.model'].search([('model', '=', context['model'])], limit=1)
+                if ir_model:
+                    model_desc = ir_model.name
+            except:
+                pass
+
+            if context.get('record_id'):
+                parts.append("Record: %s #%s" % (model_desc, context['record_id']))
+            else:
+                parts.append("Model: %s" % model_desc)
+
+        # View type
+        if context.get('view_type'):
+            parts.append("View Type: %s" % context['view_type'])
+
+        return ' | '.join(parts) if parts else "General view"
 
     @http.route('/sam_ai/menu/get_modules', type='json', auth='user', methods=['POST'])
     def get_menu_modules(self):

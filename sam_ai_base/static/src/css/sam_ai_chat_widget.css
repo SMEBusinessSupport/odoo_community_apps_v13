@@ -59,27 +59,49 @@
 
 /* ============================================
    SYSTRAY BUBBLE (Top Bar Icon)
+   Odoo 13 Systray Integration - Fixed for proper alignment
    ============================================ */
+
+/* The systray item wrapper - must be inline-flex for proper Odoo 13 navbar integration */
 .o_sam_ai_systray {
-    display: flex;
-    align-items: center;
-    padding: 0 8px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 4px !important;
     cursor: pointer;
     position: relative;
+    height: 100% !important;
+    vertical-align: middle !important;
+    /* Ensure it doesn't affect flex siblings */
+    flex-shrink: 0;
+    flex-grow: 0;
+}
+
+/* Fix for Odoo 13 systray ul/li structure */
+.o_mail_systray_item.o_sam_ai_systray,
+li.o_sam_ai_systray {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
 }
 
 .o_sam_ai_systray .sam-systray-icon {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     background: transparent;
     border-radius: 50%;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 16px;
+    font-size: 14px;
     transition: all 0.2s ease;
     overflow: hidden;
+    flex-shrink: 0;
+    /* Prevent layout shifts */
+    line-height: 1;
 }
 
 .o_sam_ai_systray .sam-systray-icon img {
@@ -87,11 +109,30 @@
     height: 28px;
     border-radius: 50%;
     object-fit: cover;
+    /* Critical: Prevent image from affecting parent layout */
+    display: block;
+    vertical-align: middle;
+}
+
+/* Fallback icon styling */
+.o_sam_ai_systray .sam-systray-icon i {
+    font-size: 16px;
+    line-height: 1;
 }
 
 .o_sam_ai_systray:hover .sam-systray-icon {
-    background: rgba(217, 119, 87, 0.1);
+    background: rgba(217, 119, 87, 0.15);
     transform: scale(1.05);
+}
+
+/* Ensure navbar doesn't wrap due to SAM icon */
+.o_main_navbar .o_menu_systray {
+    flex-wrap: nowrap !important;
+}
+
+/* Ensure SAM doesn't push other systray items */
+.o_menu_systray > .o_sam_ai_systray {
+    order: -1; /* Put SAM first (leftmost) in systray */
 }
 
 /* ============================================

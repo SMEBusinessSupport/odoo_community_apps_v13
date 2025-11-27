@@ -249,10 +249,28 @@ class AIService(models.AbstractModel):
         }
 
     def _build_system_prompt(self):
-        """Build system prompt for AI with persona and environment awareness"""
+        """
+        Build system prompt for AI with persona and environment awareness.
+
+        The system prompt is built from TWO KNOWLEDGE BASES:
+
+        A. AI PERSONA (Configuration → AI Persona)
+           1. AI Team Member Role - WHO is SAM
+           2. AI Behaviour - HOW SAM communicates
+           3. Rules & Guidelines - DO's/DON'Ts
+           4. Company Context - Business background
+
+        B. ENVIRONMENT INSIGHTS (Configuration → Environment Insights)
+           1. Database/Odoo Version
+           2. Installed Modules - Full categorized list
+           3. Menu Structure - Complete navigation tree
+           4. Data Models - Available models for reference
+        """
         prompt_parts = []
 
-        # 1. Get persona configuration (Role, Behaviour, Rules)
+        # =====================================================================
+        # KNOWLEDGE BASE A: AI PERSONA
+        # =====================================================================
         try:
             persona_prompt = self.env['ai.persona'].get_persona_prompt()
             if persona_prompt:
@@ -268,40 +286,174 @@ Be concise, professional, and helpful.
 When referencing Odoo data or records, be specific and accurate.
 If you don't know something, say so rather than guessing.""")
 
-        # 2. Add Odoo integration context
-        prompt_parts.append("""## Odoo Integration
-You are integrated into an Odoo ERP system.
-You can help users with business tasks, answer questions about their data, and provide insights.
-Always be accurate when referencing Odoo records and data.""")
-
-        # 3. Get environment context (installed modules, menus, models)
+        # =====================================================================
+        # KNOWLEDGE BASE B: ENVIRONMENT INSIGHTS
+        # =====================================================================
         try:
-            env_context = self.env['ai.environment.insight'].get_environment_context()
-            if env_context:
-                prompt_parts.append("## Your Odoo Environment Knowledge\n\n" + env_context)
+            env_knowledge = self._build_environment_knowledge()
+            if env_knowledge:
+                prompt_parts.append(env_knowledge)
         except Exception as e:
-            _logger.warning("Could not get environment context: %s" % e)
+            _logger.warning("Could not get environment knowledge: %s" % e)
+
+        # =====================================================================
+        # ODOO INTEGRATION INSTRUCTIONS
+        # =====================================================================
+        prompt_parts.append("""## Odoo Integration Instructions
+You are integrated into an Odoo ERP system. Key behaviors:
+- When users ask "what am I looking at" or "where am I", use the Current User Context provided with their message to tell them exactly which screen/menu they are viewing
+- Reference specific menu paths when giving navigation instructions
+- Use the installed modules list to understand what features are available
+- Be accurate when referencing Odoo records, menus, and data models
+- If context shows you're in a specific app (like SAM AI, Sales, etc.), acknowledge that context""")
 
         return "\n\n".join(prompt_parts)
+
+    def _build_environment_knowledge(self):
+        """
+        Build comprehensive environment knowledge from Environment Insights.
+
+        Returns detailed information about:
+        1. System info (database, version)
+        2. Installed modules (full list, categorized)
+        3. Menu structure (full navigation tree)
+        4. Key data models
+        """
+        AIInsight = self.env['ai.environment.insight']
+        insight = AIInsight.get_or_create_insight()
+
+        if not insight:
+            return None
+
+        parts = []
+        parts.append("## Your Odoo Environment Knowledge")
+        parts.append("")
+
+        # 1. System Info
+        parts.append("### System Information")
+        parts.append("- **Database:** %s" % (insight.database_name or 'Unknown'))
+        parts.append("- **Odoo Version:** %s" % (insight.odoo_version or '13.0'))
+        parts.append("")
+
+        # 2. Installed Modules (FULL LIST - not truncated)
+        parts.append("### Installed Modules (%d total)" % insight.installed_modules_count)
+        if insight.installed_modules_json:
+            try:
+                modules = json.loads(insight.installed_modules_json)
+                # Group by category for readability
+                by_category = {}
+                for mod in modules:
+                    cat = mod.get('category', 'Other')
+                    if cat not in by_category:
+                        by_category[cat] = []
+                    by_category[cat].append(mod['shortdesc'] or mod['name'])
+
+                for cat, mods in sorted(by_category.items()):
+                    parts.append("- **%s:** %s" % (cat, ', '.join(mods)))
+            except Exception as e:
+                _logger.warning("Could not parse modules JSON: %s" % e)
+        parts.append("")
+
+        # 3. Menu Structure (FULL TREE - this is critical for context awareness)
+        parts.append("### Available Menus (Navigation)")
+        if insight.menus_json:
+            try:
+                menus_data = json.loads(insight.menus_json)
+
+                # Root menus (main apps)
+                root_menus = menus_data.get('root_menus', [])
+                parts.append("**Main Applications:**")
+                for menu in root_menus:
+                    parts.append("- %s (Menu ID: %s)" % (menu['name'], menu['id']))
+
+                parts.append("")
+
+                # Build menu paths for context matching
+                all_menus = menus_data.get('all_menus', [])
+                if all_menus:
+                    parts.append("**Menu Paths (for navigation):**")
+                    # Create a lookup for menu paths
+                    menu_lookup = {m['id']: m for m in all_menus}
+
+                    # Build paths for menus with actions (actual screens)
+                    for menu in all_menus:
+                        if menu.get('action'):  # Only menus that lead somewhere
+                            path = self._build_menu_path(menu, menu_lookup)
+                            if path:
+                                parts.append("- %s" % path)
+            except Exception as e:
+                _logger.warning("Could not parse menus JSON: %s" % e)
+        parts.append("")
+
+        # 4. Key Data Models (selective - most commonly referenced)
+        parts.append("### Key Data Models")
+        if insight.models_json:
+            try:
+                models_data = json.loads(insight.models_json)
+                # Filter to commonly used business models
+                key_prefixes = ['sale.', 'purchase.', 'stock.', 'account.', 'hr.', 'crm.', 'project.', 'res.partner', 'product.', 'ai.']
+                key_models = [m for m in models_data if any(m['model'].startswith(p) for p in key_prefixes)]
+
+                for model in key_models[:50]:  # Limit to 50 most relevant
+                    parts.append("- **%s** (%s) - %d fields" % (
+                        model['name'],
+                        model['model'],
+                        model.get('field_count', 0)
+                    ))
+            except Exception as e:
+                _logger.warning("Could not parse models JSON: %s" % e)
+
+        return "\n".join(parts)
+
+    def _build_menu_path(self, menu, menu_lookup, max_depth=5):
+        """Build a full menu path string like 'Sales / Orders / Quotations'"""
+        path_parts = [menu['name']]
+        current = menu
+        depth = 0
+
+        while current.get('parent_id') and depth < max_depth:
+            parent = menu_lookup.get(current['parent_id'])
+            if parent:
+                path_parts.insert(0, parent['name'])
+                current = parent
+                depth += 1
+            else:
+                break
+
+        return ' / '.join(path_parts)
 
     def _build_context_prompt(self, context_data):
         """Build context prompt from context data"""
         if not context_data:
             return ""
 
-        parts = ["## Current Context"]
+        parts = ["## Current User Context"]
+        parts.append("The user is currently viewing the following area in Odoo:")
+        parts.append("")
 
+        # Location description is the most human-readable
+        if context_data.get('location_description'):
+            parts.append("**Location:** %s" % context_data['location_description'])
+
+        # Menu path shows navigation breadcrumb
+        if context_data.get('menu_path'):
+            parts.append("**Menu Path:** %s" % context_data['menu_path'])
+        elif context_data.get('menu_name'):
+            parts.append("**Menu:** %s" % context_data['menu_name'])
+
+        # Action name tells what view/screen they're on
+        if context_data.get('action_name'):
+            parts.append("**Screen/Action:** %s" % context_data['action_name'])
+
+        # Model info
         if context_data.get('model'):
-            parts.append("**Model:** %s" % context_data['model'])
+            parts.append("**Data Model:** %s" % context_data['model'])
 
         if context_data.get('record_id'):
             parts.append("**Record ID:** %s" % context_data['record_id'])
 
-        if context_data.get('view'):
-            parts.append("**View:** %s" % context_data['view'])
-
-        if context_data.get('menu_name'):
-            parts.append("**Menu:** %s" % context_data['menu_name'])
+        if context_data.get('view_type'):
+            parts.append("**View Type:** %s" % context_data['view_type'])
 
         return "\n".join(parts)
 
