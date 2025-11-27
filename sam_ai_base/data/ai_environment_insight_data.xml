@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Scheduled Action: Refresh Environment Insights Daily -->
+        <record id="ir_cron_refresh_ai_insights" model="ir.cron">
+            <field name="name">SAM AI: Refresh Environment Insights</field>
+            <field name="model_id" ref="model_ai_environment_insight_cron"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_refresh_insights()</field>
+            <field name="interval_number">24</field>
+            <field name="interval_type">hours</field>
+            <field name="numbercall">-1</field>
+            <field name="active">True</field>
+            <field name="doall">False</field>
+        </record>
+
+    </data>
+</odoo>

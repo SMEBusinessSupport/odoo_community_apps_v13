@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_service_provider_user,ai.service.provider.user,model_ai_service_provider,base.group_user,1,0,0,0
+access_ai_service_provider_manager,ai.service.provider.manager,model_ai_service_provider,base.group_system,1,1,1,1
+access_ai_provider_model_user,ai.provider.model.user,model_ai_provider_model,base.group_user,1,0,0,0
+access_ai_provider_model_manager,ai.provider.model.manager,model_ai_provider_model,base.group_system,1,1,1,1
+access_ai_conversation_user,ai.conversation.user,model_ai_conversation,base.group_user,1,1,1,1
+access_ai_message_user,ai.message.user,model_ai_message,base.group_user,1,1,1,0
+access_ai_token_usage_user,ai.token.usage.user,model_ai_token_usage,base.group_user,1,0,0,0
+access_ai_token_usage_manager,ai.token.usage.manager,model_ai_token_usage,base.group_system,1,1,1,1
+access_ai_environment_insight_user,ai.environment.insight.user,model_ai_environment_insight,base.group_user,1,0,0,0
+access_ai_environment_insight_manager,ai.environment.insight.manager,model_ai_environment_insight,base.group_system,1,1,1,1
+access_ai_environment_insight_cron_user,ai.environment.insight.cron.user,model_ai_environment_insight_cron,base.group_user,1,0,0,0
+access_ai_environment_insight_cron_manager,ai.environment.insight.cron.manager,model_ai_environment_insight_cron,base.group_system,1,1,1,1
+access_ai_persona_user,ai.persona.user,model_ai_persona,base.group_user,1,0,0,0
+access_ai_persona_manager,ai.persona.manager,model_ai_persona,base.group_system,1,1,1,1

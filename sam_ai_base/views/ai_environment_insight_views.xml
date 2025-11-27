@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Environment Insight Form View -->
+    <record id="view_ai_environment_insight_form" model="ir.ui.view">
+        <field name="name">ai.environment.insight.form</field>
+        <field name="model">ai.environment.insight</field>
+        <field name="arch" type="xml">
+            <form string="Environment Insight">
+                <header>
+                    <button name="action_refresh_insights"
+                            type="object"
+                            string="Refresh Insights"
+                            class="btn-primary"
+                            icon="fa-refresh"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="database_name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Database Information">
+                            <field name="database_name"/>
+                            <field name="odoo_version"/>
+                            <field name="last_refresh"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Statistics">
+                            <field name="installed_modules_count"/>
+                            <field name="root_menu_count"/>
+                            <field name="menu_count"/>
+                            <field name="model_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Summary" name="summary">
+                            <field name="environment_summary" nolabel="1"/>
+                        </page>
+                        <page string="Installed Modules" name="modules">
+                            <field name="installed_modules_json" widget="text" nolabel="1"/>
+                        </page>
+                        <page string="Menu Structure" name="menus">
+                            <field name="menus_json" widget="text" nolabel="1"/>
+                        </page>
+                        <page string="Models" name="models">
+                            <field name="models_json" widget="text" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Environment Insight Tree View -->
+    <record id="view_ai_environment_insight_tree" model="ir.ui.view">
+        <field name="name">ai.environment.insight.tree</field>
+        <field name="model">ai.environment.insight</field>
+        <field name="arch" type="xml">
+            <tree string="Environment Insights">
+                <field name="database_name"/>
+                <field name="odoo_version"/>
+                <field name="installed_modules_count"/>
+                <field name="root_menu_count"/>
+                <field name="model_count"/>
+                <field name="last_refresh"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Environment Insight Action -->
+    <record id="action_ai_environment_insight" model="ir.actions.act_window">
+        <field name="name">Environment Insights</field>
+        <field name="res_model">ai.environment.insight</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No environment insights yet
+            </p>
+            <p>
+                Environment insights help SAM AI understand your Odoo installation,
+                including installed modules, available menus, and data models.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Backend Assets -->
+    <template id="assets_backend" inherit_id="web.assets_backend" name="SAM AI Base Assets">
+        <xpath expr="." position="inside">
+            <!-- CSS -->
+            <link rel="stylesheet" type="text/css" href="/sam_ai_base/static/src/css/sam_ai_chat_widget.css"/>
+
+            <!-- JavaScript -->
+            <script type="text/javascript" src="/sam_ai_base/static/src/js/sam_ai_chat_widget.js"></script>
+        </xpath>
+    </template>
+</odoo>

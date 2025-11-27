@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AI Service Provider Tree View -->
+    <record id="view_ai_service_provider_tree" model="ir.ui.view">
+        <field name="name">ai.service.provider.tree</field>
+        <field name="model">ai.service.provider</field>
+        <field name="arch" type="xml">
+            <tree string="AI Providers">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="provider_type"/>
+                <field name="selected_model_id"/>
+                <field name="is_primary"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- AI Service Provider Form View -->
+    <record id="view_ai_service_provider_form" model="ir.ui.view">
+        <field name="name">ai.service.provider.form</field>
+        <field name="model">ai.service.provider</field>
+        <field name="arch" type="xml">
+            <form string="AI Provider">
+                <header>
+                    <button name="action_fetch_models"
+                            string="Fetch Available Models"
+                            type="object"
+                            class="oe_highlight"
+                            attrs="{'invisible': [('provider_type', '=', 'local')]}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Provider Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Configuration">
+                            <field name="provider_type"/>
+                            <field name="api_key" password="True"/>
+                            <field name="api_endpoint" placeholder="Leave empty for default"/>
+                        </group>
+                        <group string="Settings">
+                            <field name="is_primary"/>
+                            <field name="active"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Model Selection">
+                            <field name="selected_model_id"
+                                   options="{'no_create': True, 'no_create_edit': True}"
+                                   attrs="{'invisible': [('provider_type', '=', 'local')]}"/>
+                            <field name="model_name"
+                                   attrs="{'invisible': [('provider_type', '!=', 'local')], 'required': [('provider_type', '=', 'local')]}"/>
+                            <field name="models_last_fetched" readonly="1"
+                                   attrs="{'invisible': [('provider_type', '=', 'local')]}"/>
+                        </group>
+                        <group string="Model Parameters">
+                            <field name="max_tokens"/>
+                            <field name="temperature" widget="float"/>
+                        </group>
+                    </group>
+                    <notebook attrs="{'invisible': [('provider_type', '=', 'local')]}">
+                        <page string="Available Models" name="available_models">
+                            <field name="available_model_ids" nolabel="1">
+                                <tree string="Available Models" editable="bottom" create="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="model_id"/>
+                                    <field name="is_available"/>
+                                    <field name="input_cost_per_million" string="Input $/M"/>
+                                    <field name="output_cost_per_million" string="Output $/M"/>
+                                    <field name="description" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Cost Tracking" name="cost_tracking">
+                            <group>
+                                <group>
+                                    <field name="input_cost_per_million"/>
+                                    <field name="output_cost_per_million"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- AI Service Provider Action -->
+    <record id="action_ai_service_provider" model="ir.actions.act_window">
+        <field name="name">AI Providers</field>
+        <field name="res_model">ai.service.provider</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure your AI providers
+            </p>
+            <p>
+                Add your Claude or OpenAI API keys to enable AI chat functionality.
+            </p>
+        </field>
+    </record>
+</odoo>

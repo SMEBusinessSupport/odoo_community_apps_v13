@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default Claude Provider (API Key needed) -->
+        <record id="ai_provider_claude_sonnet" model="ai.service.provider">
+            <field name="name">Claude Sonnet 4</field>
+            <field name="provider_type">claude</field>
+            <field name="model_name">claude-sonnet-4-20250514</field>
+            <field name="is_primary">True</field>
+            <field name="max_tokens">4096</field>
+            <field name="temperature">0.7</field>
+            <field name="input_cost_per_million">3.0</field>
+            <field name="output_cost_per_million">15.0</field>
+            <field name="sequence">10</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- OpenAI GPT-4 Turbo (alternative) -->
+        <record id="ai_provider_openai_gpt4" model="ai.service.provider">
+            <field name="name">GPT-4 Turbo</field>
+            <field name="provider_type">openai</field>
+            <field name="model_name">gpt-4-turbo</field>
+            <field name="is_primary">False</field>
+            <field name="max_tokens">4096</field>
+            <field name="temperature">0.7</field>
+            <field name="input_cost_per_million">10.0</field>
+            <field name="output_cost_per_million">30.0</field>
+            <field name="sequence">20</field>
+            <field name="active">False</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AI Conversation Tree View -->
+    <record id="view_ai_conversation_tree" model="ir.ui.view">
+        <field name="name">ai.conversation.tree</field>
+        <field name="model">ai.conversation</field>
+        <field name="arch" type="xml">
+            <tree string="AI Conversations" default_order="create_date desc">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="conversation_type" optional="show"/>
+                <field name="context_description" optional="show"/>
+                <field name="message_count"/>
+                <field name="total_tokens"/>
+                <field name="total_cost"/>
+                <field name="status"/>
+                <field name="last_message_date"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- AI Conversation Form View -->
+    <record id="view_ai_conversation_form" model="ir.ui.view">
+        <field name="name">ai.conversation.form</field>
+        <field name="model">ai.conversation</field>
+        <field name="arch" type="xml">
+            <form string="AI Conversation">
+                <header>
+                    <field name="status" widget="statusbar" clickable="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Conversation Title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Details">
+                            <field name="user_id"/>
+                            <field name="conversation_type"/>
+                            <field name="context_description" readonly="1"/>
+                        </group>
+                        <group string="Statistics">
+                            <field name="message_count"/>
+                            <field name="total_tokens"/>
+                            <field name="total_cost"/>
+                            <field name="last_message_date"/>
+                        </group>
+                    </group>
+                    <group string="Context" groups="base.group_no_one">
+                        <field name="context_model"/>
+                        <field name="context_id"/>
+                    </group>
+                    <group string="AI Settings" groups="base.group_no_one">
+                        <field name="use_custom_model"/>
+                        <field name="ai_provider_id" attrs="{'invisible': [('use_custom_model', '=', False)]}"/>
+                        <field name="ai_model_name" attrs="{'invisible': [('use_custom_model', '=', False)]}"/>
+                    </group>
+                    <notebook>
+                        <page string="Messages" name="messages">
+                            <field name="ai_message_ids" readonly="1">
+                                <tree>
+                                    <field name="create_date"/>
+                                    <field name="role"/>
+                                    <field name="content"/>
+                                    <field name="token_count"/>
+                                    <field name="ai_model" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- AI Conversation Search View -->
+    <record id="view_ai_conversation_search" model="ir.ui.view">
+        <field name="name">ai.conversation.search</field>
+        <field name="model">ai.conversation</field>
+        <field name="arch" type="xml">
+            <search string="Search Conversations">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="context_description"/>
+                <filter name="my_conversations" string="My Conversations" domain="[('user_id', '=', uid)]"/>
+                <filter name="active" string="Active" domain="[('status', '=', 'active')]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'conversation_type'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- AI Conversation Action -->
+    <record id="action_ai_conversation" model="ir.actions.act_window">
+        <field name="name">AI Conversations</field>
+        <field name="res_model">ai.conversation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_ai_conversation_search"/>
+        <field name="context">{'search_default_my_conversations': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No conversations yet
+            </p>
+            <p>
+                Start chatting with SAM AI by clicking the chat bubble in the top bar!
+            </p>
+        </field>
+    </record>
+</odoo>

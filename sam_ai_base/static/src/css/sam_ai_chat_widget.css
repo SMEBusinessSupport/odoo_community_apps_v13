@@ -1,0 +1,1472 @@
+/* ============================================
+   SAM AI BASE - Chat Widget Styles (Odoo 13)
+   Matching Original SAM AI Interface Design
+   ============================================ */
+
+/* ============================================
+   CSS VARIABLES - SAM AI Brand Colors
+   ============================================ */
+:root {
+    /* Brand Colors */
+    --sam-primary: #D97757;
+    --sam-primary-hover: #C6613F;
+
+    /* Sidebar */
+    --sam-sidebar-bg: #F7F5F3;
+    --sam-sidebar-icon-color: #6B6B6B;
+    --sam-sidebar-icon-hover: #D97757;
+    --sam-sidebar-width: 48px;
+
+    /* Main Content */
+    --sam-main-bg: #FFFFFF;
+    --sam-header-bg: #F7F5F3;
+    --sam-border-color: #E5E5E5;
+
+    /* Text */
+    --sam-text-primary: #1A1A1A;
+    --sam-text-secondary: #6B6B6B;
+    --sam-text-muted: #999999;
+
+    /* Messages */
+    --sam-message-user-bg: #F0F0F0;
+    --sam-message-assistant-bg: #FFFFFF;
+    --sam-message-border: #E5E5E5;
+
+    /* Input */
+    --sam-input-bg: #FFFFFF;
+    --sam-input-border: #D1D1D1;
+    --sam-input-focus: #D97757;
+
+    /* Buttons */
+    --sam-button-bg: #D97757;
+    --sam-button-hover: #C6613F;
+    --sam-button-text: #FFFFFF;
+
+    /* AI Provider Colors */
+    --sam-claude-color: #7c3aed;
+    --sam-openai-color: #10a37f;
+
+    /* Code */
+    --sam-code-bg: #F7F5F3;
+
+    /* Spacing */
+    --sam-spacing-xs: 4px;
+    --sam-spacing-sm: 8px;
+    --sam-spacing-md: 12px;
+    --sam-spacing-lg: 16px;
+    --sam-spacing-xl: 24px;
+}
+
+/* ============================================
+   SYSTRAY BUBBLE (Top Bar Icon)
+   ============================================ */
+.o_sam_ai_systray {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    cursor: pointer;
+    position: relative;
+}
+
+.o_sam_ai_systray .sam-systray-icon {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    transition: all 0.2s ease;
+    overflow: hidden;
+}
+
+.o_sam_ai_systray .sam-systray-icon img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.o_sam_ai_systray:hover .sam-systray-icon {
+    background: rgba(217, 119, 87, 0.1);
+    transform: scale(1.05);
+}
+
+/* ============================================
+   CHAT OVERLAY
+   ============================================ */
+.sam-ai-chat-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.sam-ai-chat-overlay.open {
+    display: flex;
+}
+
+/* Overlay Background (10% blur) */
+.sam-chat-overlay-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: samFadeIn 0.3s ease;
+}
+
+@keyframes samFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ============================================
+   CHAT PANEL (90% width/height)
+   ============================================ */
+.sam-chat-panel {
+    position: relative;
+    width: 90%;
+    max-width: 1400px;
+    height: 90vh;
+    background: var(--sam-main-bg);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: samSlideUp 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    z-index: 1;
+}
+
+@keyframes samSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(100px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ============================================
+   CHAT HEADER (Beige Background)
+   ============================================ */
+.sam-chat-header {
+    height: 48px;
+    background-color: var(--sam-header-bg);
+    border-bottom: 1px solid var(--sam-border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--sam-spacing-lg);
+    flex-shrink: 0;
+    gap: var(--sam-spacing-md);
+}
+
+.sam-chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: var(--sam-spacing-md);
+    flex: 1;
+}
+
+.sam-chat-title {
+    display: flex;
+    align-items: center;
+    gap: var(--sam-spacing-sm);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--sam-text-primary);
+}
+
+.sam-chat-title img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.sam-chat-header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--sam-spacing-md);
+}
+
+/* Model Indicator Badge */
+.sam-model-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border-radius: 4px;
+    background: rgba(124, 58, 237, 0.1);
+    color: #7c3aed;
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    text-transform: uppercase;
+}
+
+.sam-model-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sam-claude-color);
+}
+
+.sam-model-name {
+    color: #7c3aed;
+}
+
+/* Close Button */
+.sam-chat-close-btn {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: none;
+    color: var(--sam-text-secondary);
+    font-size: 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.sam-chat-close-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+/* ============================================
+   CHAT BODY
+   ============================================ */
+.sam-chat-body {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.sam-chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--sam-main-bg);
+}
+
+/* ============================================
+   MESSAGES AREA
+   ============================================ */
+.sam-chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--sam-spacing-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sam-spacing-lg);
+}
+
+/* Custom Scrollbar */
+.sam-chat-messages::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sam-chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sam-chat-messages::-webkit-scrollbar-thumb {
+    background: var(--sam-input-border);
+    border-radius: 4px;
+}
+
+.sam-chat-messages::-webkit-scrollbar-thumb:hover {
+    background: var(--sam-text-secondary);
+}
+
+/* ============================================
+   WELCOME/EMPTY STATE
+   ============================================ */
+.sam-chat-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: var(--sam-spacing-lg);
+    animation: samFadeIn 0.5s ease;
+}
+
+.sam-chat-welcome img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        #D97757 0%,
+        #E89A7D 25%,
+        #D97757 50%,
+        #C6613F 75%,
+        #D97757 100%
+    );
+    background-size: 400% 400%;
+    animation: samShimmer 3s ease infinite;
+    box-shadow: 0 4px 12px rgba(217, 119, 87, 0.3);
+}
+
+@keyframes samShimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.sam-chat-welcome h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--sam-text-primary);
+    margin: 0;
+}
+
+.sam-chat-welcome p {
+    font-size: 14px;
+    color: var(--sam-text-secondary);
+    max-width: 400px;
+    text-align: center;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ============================================
+   MESSAGE STYLES (Original Layout)
+   ============================================ */
+.sam-message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sam-spacing-sm);
+    padding: var(--sam-spacing-md) var(--sam-spacing-lg);
+    border-radius: 8px;
+    animation: samMessageIn 0.3s ease;
+}
+
+@keyframes samMessageIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* User Message - Gray background with coral left border */
+.sam-message-user {
+    background-color: var(--sam-message-user-bg);
+    border-left: 3px solid var(--sam-primary);
+}
+
+/* Assistant Message - White with gray border */
+.sam-message-assistant {
+    background-color: var(--sam-message-assistant-bg);
+    border: 1px solid var(--sam-message-border);
+}
+
+/* Message Header */
+.sam-message-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sam-message-role {
+    display: flex;
+    align-items: center;
+    gap: var(--sam-spacing-sm);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sam-text-secondary);
+}
+
+/* Role Indicator Dot */
+.sam-role-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.sam-message-user .sam-role-indicator {
+    background-color: var(--sam-primary);
+}
+
+.sam-message-assistant .sam-role-indicator {
+    background-color: #00A82D;
+}
+
+/* Message Avatar (Alternative style with avatar) */
+.sam-message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+    font-size: 13px;
+    overflow: hidden;
+}
+
+.sam-message-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Message Content */
+.sam-message-content {
+    color: var(--sam-text-primary);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.sam-message-text {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Code Styling */
+.sam-message-text code,
+.sam-message-content code {
+    background-color: var(--sam-code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'SF Mono', Monaco, Menlo, Consolas, 'Courier New', monospace;
+    font-size: 12px;
+}
+
+.sam-message-text pre,
+.sam-message-content pre {
+    background-color: #1e1e1e;
+    padding: var(--sam-spacing-md);
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: var(--sam-spacing-sm) 0;
+    border: 1px solid #333;
+}
+
+.sam-message-text pre code,
+.sam-message-content pre code {
+    background: none;
+    padding: 0;
+    color: #d4d4d4;
+}
+
+/* Message Footer (Tokens/Time) */
+.sam-message-footer {
+    display: flex;
+    gap: var(--sam-spacing-md);
+    font-size: 12px;
+    color: var(--sam-text-muted);
+    margin-top: var(--sam-spacing-xs);
+}
+
+.sam-token-info,
+.sam-time-info {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ============================================
+   TYPING/LOADING INDICATOR
+   ============================================ */
+.sam-typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(217, 119, 87, 0.08);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--sam-text-secondary);
+    font-weight: 500;
+}
+
+.sam-typing-indicator span {
+    width: 7px;
+    height: 7px;
+    background: var(--sam-primary);
+    border-radius: 50%;
+    animation: samTyping 1.4s infinite ease-in-out both;
+}
+
+.sam-typing-indicator span:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.sam-typing-indicator span:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+@keyframes samTyping {
+    0%, 80%, 100% {
+        transform: scale(0.6);
+        opacity: 0.4;
+    }
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ============================================
+   INPUT AREA
+   ============================================ */
+.sam-chat-input-area {
+    border-top: 1px solid var(--sam-border-color);
+    background-color: var(--sam-main-bg);
+    padding: var(--sam-spacing-lg);
+    flex-shrink: 0;
+    display: flex;
+    gap: var(--sam-spacing-md);
+    align-items: flex-end;
+}
+
+.sam-chat-input {
+    flex: 1;
+    min-height: 44px;
+    max-height: 200px;
+    padding: 12px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    color: var(--sam-text-primary);
+    background: var(--sam-input-bg);
+    border: 1px solid var(--sam-input-border);
+    border-radius: 8px;
+    resize: none;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.sam-chat-input:focus {
+    border-color: var(--sam-input-focus);
+    box-shadow: 0 0 0 1px var(--sam-input-focus);
+}
+
+.sam-chat-input::placeholder {
+    color: var(--sam-text-muted);
+}
+
+/* Send Button */
+.sam-send-btn {
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sam-button-text);
+    background: var(--sam-button-bg);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+}
+
+.sam-send-btn:hover:not(:disabled) {
+    background: var(--sam-button-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(217, 119, 87, 0.3);
+}
+
+.sam-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sam-send-btn i {
+    font-size: 16px;
+}
+
+/* ============================================
+   FLOATING CHAT BUBBLE (Alternative)
+   ============================================ */
+.sam-ai-chat-bubble {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 45px;
+    height: 45px;
+    background: #2d3748;
+    border-radius: 50%;
+    box-shadow: 0 4px 20px rgba(45, 55, 72, 0.4);
+    cursor: pointer;
+    z-index: 9999;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sam-ai-chat-bubble:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 25px rgba(45, 55, 72, 0.6);
+    background: #4a5568;
+}
+
+.sam-ai-chat-bubble.hidden {
+    transform: scale(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sam-chat-bubble-icon {
+    color: white;
+    font-size: 21px;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+@media (max-width: 1024px) {
+    .sam-chat-panel {
+        width: 95%;
+        height: 95vh;
+    }
+}
+
+@media (max-width: 768px) {
+    .sam-chat-panel {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    .sam-chat-header {
+        padding: 0 var(--sam-spacing-md);
+    }
+
+    .sam-chat-title {
+        font-size: 14px;
+    }
+
+    .sam-chat-title img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .sam-model-indicator {
+        display: none;
+    }
+
+    .sam-chat-messages {
+        padding: var(--sam-spacing-md);
+    }
+
+    .sam-chat-input-area {
+        padding: var(--sam-spacing-md);
+    }
+
+    .sam-send-btn {
+        padding: 12px;
+    }
+}
+
+/* ============================================
+   DARK MODE SUPPORT
+   ============================================ */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --sam-sidebar-bg: #252526;
+        --sam-sidebar-icon-color: #8B8B8B;
+        --sam-main-bg: #1E1E1E;
+        --sam-header-bg: #252526;
+        --sam-border-color: #3C3C3C;
+        --sam-text-primary: #CCCCCC;
+        --sam-text-secondary: #8B8B8B;
+        --sam-text-muted: #6B6B6B;
+        --sam-message-user-bg: #2D2D2D;
+        --sam-message-assistant-bg: #1E1E1E;
+        --sam-message-border: #3C3C3C;
+        --sam-input-bg: #3C3C3C;
+        --sam-input-border: #3C3C3C;
+        --sam-code-bg: #252526;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Focus States */
+.sam-chat-input:focus,
+.sam-send-btn:focus,
+.sam-chat-close-btn:focus {
+    outline: 2px solid var(--sam-primary);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   SAM AI CHAT APP - FULL LAYOUT
+   ============================================ */
+
+.sam-ai-chat-app {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    color: var(--sam-text-primary);
+    background-color: var(--sam-main-bg);
+    overflow: hidden;
+}
+
+/* ============================================
+   LEFT SIDEBAR
+   ============================================ */
+
+.sam-sidebar {
+    width: var(--sam-sidebar-width);
+    background-color: var(--sam-sidebar-bg);
+    border-right: 1px solid var(--sam-border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--sam-spacing-sm) 0;
+    gap: var(--sam-spacing-xs);
+    flex-shrink: 0;
+}
+
+.sidebar-icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--sam-sidebar-icon-color);
+    transition: all 0.2s ease;
+    font-size: 18px;
+}
+
+.sidebar-icon:hover {
+    background-color: rgba(217, 119, 87, 0.1);
+    color: var(--sam-sidebar-icon-hover);
+}
+
+.sidebar-icon.active {
+    color: var(--sam-button-text);
+    background-color: var(--sam-primary);
+}
+
+.sidebar-sam-logo {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.sidebar-sam-logo:hover {
+    background: rgba(217, 119, 87, 0.1) !important;
+}
+
+.sam-sidebar-logo-img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.sidebar-divider {
+    width: 24px;
+    height: 1px;
+    background-color: var(--sam-border-color);
+    margin: var(--sam-spacing-sm) 0;
+}
+
+/* ============================================
+   MAIN CONTENT AREA
+   ============================================ */
+
+.sam-main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ============================================
+   HEADER WITH TABS
+   ============================================ */
+
+.sam-chat-header {
+    height: 48px;
+    background-color: var(--sam-header-bg);
+    border-bottom: 1px solid var(--sam-border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--sam-spacing-lg);
+    flex-shrink: 0;
+    gap: var(--sam-spacing-md);
+}
+
+.conversation-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+}
+
+.conversation-tab {
+    padding: 6px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--sam-text-secondary);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.conversation-tab:hover {
+    background: rgba(217, 119, 87, 0.1);
+    color: var(--sam-text-primary);
+}
+
+.conversation-tab.active {
+    background: #ffffff;
+    color: var(--sam-text-primary);
+    font-weight: 500;
+    border-bottom: 2px solid var(--sam-primary);
+}
+
+.tab-agent-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.tab-agent-dot i {
+    font-size: 10px;
+    color: white;
+    opacity: 0.9;
+}
+
+.tab-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tab-model-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 8px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    border-radius: 4px;
+    background: rgba(124, 58, 237, 0.1);
+    color: #7c3aed;
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    text-transform: uppercase;
+}
+
+.tab-model-indicator i {
+    font-size: 11px;
+    color: #7c3aed;
+}
+
+.new-conversation-btn {
+    padding: 4px 8px;
+    background: transparent;
+    border: 1px dashed var(--sam-border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--sam-text-secondary);
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+}
+
+.new-conversation-btn:hover {
+    background: rgba(217, 119, 87, 0.1);
+    border-color: var(--sam-primary);
+    color: var(--sam-primary);
+}
+
+.header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* ============================================
+   CHAT COLUMN
+   ============================================ */
+
+.sam-chat-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ============================================
+   MESSAGES CONTAINER
+   ============================================ */
+
+.sam-messages-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--sam-spacing-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sam-spacing-lg);
+}
+
+.sam-messages-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sam-messages-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sam-messages-container::-webkit-scrollbar-thumb {
+    background: var(--sam-input-border);
+    border-radius: 4px;
+}
+
+.sam-messages-container::-webkit-scrollbar-thumb:hover {
+    background: var(--sam-text-secondary);
+}
+
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+
+.sam-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: var(--sam-spacing-lg);
+}
+
+.sam-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        #D97757 0%,
+        #E89A7D 25%,
+        #D97757 50%,
+        #C6613F 75%,
+        #D97757 100%
+    );
+    background-size: 400% 400%;
+    animation: shimmer 3s ease infinite;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(217, 119, 87, 0.3);
+}
+
+.sam-avatar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--sam-main-bg);
+    opacity: 0.95;
+}
+
+.sam-avatar::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(217, 119, 87, 0.4) 50%,
+        transparent 70%
+    );
+    animation: rotate 4s linear infinite;
+}
+
+@keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes rotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.empty-state-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--sam-text-primary);
+}
+
+.empty-state-subtitle {
+    font-size: 14px;
+    color: var(--sam-text-secondary);
+    max-width: 400px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* ============================================
+   MESSAGE STYLES
+   ============================================ */
+
+.sam-message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sam-spacing-sm);
+    padding: var(--sam-spacing-md) var(--sam-spacing-lg);
+    border-radius: 8px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.sam-message.user {
+    background-color: var(--sam-message-user-bg);
+    border-left: 3px solid var(--sam-primary);
+}
+
+.sam-message.assistant {
+    background-color: var(--sam-message-assistant-bg);
+    border: 1px solid var(--sam-message-border);
+}
+
+.message-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.message-role {
+    display: flex;
+    align-items: center;
+    gap: var(--sam-spacing-sm);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sam-text-secondary);
+}
+
+.role-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.user .role-indicator {
+    background-color: var(--sam-primary);
+}
+
+.assistant .role-indicator {
+    background-color: #00A82D;
+}
+
+.message-timestamp {
+    font-size: 12px;
+    color: var(--sam-text-muted);
+}
+
+.message-content {
+    color: var(--sam-text-primary);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.message-content code {
+    background-color: var(--sam-code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'SF Mono', Monaco, Menlo, Consolas, 'Courier New', monospace;
+    font-size: 12px;
+}
+
+.message-content pre {
+    background-color: #1e1e1e;
+    padding: var(--sam-spacing-md);
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: var(--sam-spacing-sm) 0;
+    border: 1px solid #333;
+}
+
+.message-content pre code {
+    background: none;
+    padding: 0;
+    color: #d4d4d4;
+}
+
+/* Thinking/Loading Status */
+.message-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(217, 119, 87, 0.08);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--sam-text-secondary);
+    font-weight: 500;
+}
+
+.message-status i {
+    color: var(--sam-primary);
+    font-size: 14px;
+}
+
+/* ============================================
+   INPUT AREA
+   ============================================ */
+
+.sam-input-area {
+    border-top: 1px solid var(--sam-border-color);
+    background-color: var(--sam-main-bg);
+    padding: var(--sam-spacing-lg);
+    flex-shrink: 0;
+}
+
+.input-wrapper {
+    display: flex;
+    gap: var(--sam-spacing-md);
+    align-items: flex-end;
+}
+
+.input-field {
+    flex: 1;
+    min-height: 44px;
+    max-height: 200px;
+    padding: 12px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    color: var(--sam-text-primary);
+    background: var(--sam-input-bg);
+    border: 1px solid var(--sam-input-border);
+    border-radius: 8px;
+    resize: none;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.input-field:focus {
+    border-color: var(--sam-input-focus);
+    box-shadow: 0 0 0 1px var(--sam-input-focus);
+}
+
+.input-field::placeholder {
+    color: var(--sam-text-muted);
+}
+
+.send-btn {
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sam-button-text);
+    background: var(--sam-button-bg);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.send-btn:hover:not(:disabled) {
+    background: var(--sam-button-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(217, 119, 87, 0.3);
+}
+
+.send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.send-btn i {
+    font-size: 14px;
+}
+
+/* ============================================
+   SPLIT SCREEN LAYOUT
+   ============================================ */
+
+.sam-split-container {
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+.sam-split-container.split-active {
+    gap: 0;
+}
+
+.sam-split-panel {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.sam-split-left {
+    border-right: none;
+}
+
+.sam-split-right {
+    border-left: none;
+}
+
+/* Split Divider */
+.sam-split-divider {
+    width: 4px;
+    background: var(--sam-border-color);
+    cursor: col-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+}
+
+.sam-split-divider:hover {
+    background: var(--sam-primary);
+}
+
+.sam-split-handle {
+    width: 4px;
+    height: 40px;
+    background: var(--sam-text-muted);
+    border-radius: 2px;
+    opacity: 0.5;
+    transition: all 0.2s ease;
+}
+
+.sam-split-divider:hover .sam-split-handle {
+    background: white;
+    opacity: 1;
+    height: 60px;
+}
+
+/* ============================================
+   HEADER BUTTONS
+   ============================================ */
+
+.header-btn {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 1px solid var(--sam-border-color);
+    border-radius: 6px;
+    color: var(--sam-text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.header-btn:hover {
+    background: rgba(217, 119, 87, 0.1);
+    border-color: var(--sam-primary);
+    color: var(--sam-primary);
+}
+
+.header-btn.active {
+    background: var(--sam-primary);
+    border-color: var(--sam-primary);
+    color: white;
+}
+
+.split-screen-btn i {
+    font-size: 14px;
+}
+
+/* ============================================
+   TAB CLOSE BUTTON
+   ============================================ */
+
+.tab-close {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-left: 8px;
+    opacity: 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.conversation-tab:hover .tab-close {
+    opacity: 0.6;
+}
+
+.tab-close:hover {
+    opacity: 1 !important;
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.tab-close i {
+    font-size: 10px;
+}
+
+/* Tab name input for editing */
+.tab-name-input {
+    background: white;
+    border: 1px solid var(--sam-primary);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 13px;
+    width: 100px;
+    outline: none;
+}
+
+/* ============================================
+   FULL PAGE MODE
+   ============================================ */
+
+.sam-ai-chat-fullpage {
+    height: calc(100vh - 46px);
+    width: 100%;
+    overflow: hidden;
+}
+
+.sam-ai-chat-fullpage #sam-chat-fullpage-container {
+    height: 100%;
+}
+
+.sam-ai-chat-fullpage .sam-ai-chat-app {
+    height: 100%;
+    border-radius: 0;
+}
+
+/* ============================================
+   OVERLAY CONTAINER ADJUSTMENTS
+   ============================================ */
+
+#sam-chat-container {
+    height: 100%;
+    width: 100%;
+}
+
+#sam-chat-container .sam-ai-chat-app {
+    height: 100%;
+}
+
+/* ============================================
+   RESPONSIVE SPLIT SCREEN
+   ============================================ */
+
+@media (max-width: 1024px) {
+    .sam-split-container.split-active {
+        flex-direction: column;
+    }
+
+    .sam-split-panel {
+        flex: none;
+        height: 50%;
+        width: 100%;
+    }
+
+    .sam-split-divider {
+        width: 100%;
+        height: 4px;
+        cursor: row-resize;
+    }
+
+    .sam-split-handle {
+        width: 40px;
+        height: 4px;
+    }
+
+    .sam-split-divider:hover .sam-split-handle {
+        width: 60px;
+        height: 4px;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Hide split screen on mobile */
+    .split-screen-btn {
+        display: none;
+    }
+
+    .sidebar-icon[data-action="toggleSplitScreen"] {
+        display: none;
+    }
+}

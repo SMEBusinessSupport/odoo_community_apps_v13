@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- AI Persona Form View -->
+    <record id="view_ai_persona_form" model="ir.ui.view">
+        <field name="name">ai.persona.form</field>
+        <field name="model">ai.persona</field>
+        <field name="arch" type="xml">
+            <form string="AI Persona Configuration">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button"
+                                   options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Default" bg_color="bg-success"
+                            attrs="{'invisible': [('is_default', '=', False)]}"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Persona Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="is_default"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- Tab 1: AI Team Member Role -->
+                        <page string="AI Team Member Role" name="role">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Define who your AI is.</strong>
+                                Give your AI a name, role, and identity within your organization.
+                            </div>
+                            <field name="prompt_role" nolabel="1"
+                                   placeholder="Example: You are Alex, our Sales Support Specialist at ABC Corp. You specialize in helping customers find the right products and processing orders efficiently."/>
+                        </page>
+
+                        <!-- Tab 2: AI Behaviour -->
+                        <page string="AI Behaviour" name="behaviour">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Define how your AI communicates.</strong>
+                                Set the tone, style, and interaction patterns.
+                            </div>
+                            <field name="prompt_behaviour" nolabel="1"
+                                   placeholder="Example:
+- Be professional but friendly
+- Use clear, concise language
+- Always confirm understanding before providing solutions
+- Be proactive in offering related suggestions"/>
+                        </page>
+
+                        <!-- Tab 3: Rules & Guidelines -->
+                        <page string="Rules &amp; Guidelines" name="rules">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Define do's and don'ts.</strong>
+                                Set business rules, constraints, and domain knowledge.
+                            </div>
+                            <field name="prompt_rules" nolabel="1"
+                                   placeholder="Example:
+DO:
+- Always recommend checking stock levels before confirming large orders
+- Suggest related products when discussing sales orders
+- Reference company policies when relevant
+
+DON'T:
+- Never disclose internal pricing margins
+- Do not make delivery commitments without checking inventory
+- Avoid discussing competitor products
+
+BUSINESS KNOWLEDGE:
+- Our fiscal year runs April to March
+- Standard payment terms are Net 30
+- Priority customers have IDs starting with 'VIP-'"/>
+                        </page>
+
+                        <!-- Tab 4: Company Context (Optional) -->
+                        <page string="Company Context" name="company">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Optional: Additional company information.</strong>
+                                Provide background about your business that helps the AI understand context.
+                            </div>
+                            <field name="company_context" nolabel="1"
+                                   placeholder="Example:
+We are a B2B wholesale distributor of industrial equipment, serving customers primarily in the automotive and manufacturing sectors.
+
+Key facts:
+- Founded in 1995
+- Headquarters in Sydney, Australia
+- 5 warehouse locations across APAC
+- Main product lines: Industrial tools, safety equipment, machinery parts"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- AI Persona Tree View -->
+    <record id="view_ai_persona_tree" model="ir.ui.view">
+        <field name="name">ai.persona.tree</field>
+        <field name="model">ai.persona</field>
+        <field name="arch" type="xml">
+            <tree string="AI Personas">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="is_default"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- AI Persona Action -->
+    <record id="action_ai_persona" model="ir.actions.act_window">
+        <field name="name">AI Persona</field>
+        <field name="res_model">ai.persona</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure your AI's personality
+            </p>
+            <p>
+                Create a persona to define how SAM AI behaves in your organization.
+                Set its role, communication style, and business rules.
+            </p>
+        </field>
+    </record>
+
+</odoo>

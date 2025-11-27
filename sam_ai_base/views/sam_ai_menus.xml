@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SAM AI Chat Interface Client Action -->
+    <record id="action_sam_ai_chat_interface" model="ir.actions.client">
+        <field name="name">SAM AI Chat</field>
+        <field name="tag">sam_ai_chat_interface</field>
+        <field name="target">main</field>
+    </record>
+
+    <!-- SAM AI Root Menu -->
+    <menuitem
+        id="menu_sam_ai_root"
+        name="SAM AI"
+        sequence="100"
+        web_icon="sam_ai_base,static/description/icon.png"/>
+
+    <!-- Chat Interface Menu (First Item) -->
+    <menuitem
+        id="menu_sam_ai_chat"
+        name="Chat"
+        parent="menu_sam_ai_root"
+        action="action_sam_ai_chat_interface"
+        sequence="5"/>
+
+    <!-- Conversations Menu -->
+    <menuitem
+        id="menu_ai_conversations"
+        name="Conversations"
+        parent="menu_sam_ai_root"
+        action="action_ai_conversation"
+        sequence="10"/>
+
+    <!-- Configuration Menu -->
+    <menuitem
+        id="menu_sam_ai_config"
+        name="Configuration"
+        parent="menu_sam_ai_root"
+        sequence="90"
+        groups="base.group_system"/>
+
+    <!-- AI Persona Menu (First in Config) -->
+    <menuitem
+        id="menu_ai_persona"
+        name="AI Persona"
+        parent="menu_sam_ai_config"
+        action="action_ai_persona"
+        sequence="5"/>
+
+    <!-- AI Providers Menu -->
+    <menuitem
+        id="menu_ai_providers"
+        name="AI Providers"
+        parent="menu_sam_ai_config"
+        action="action_ai_service_provider"
+        sequence="10"/>
+
+    <!-- Environment Insights Menu -->
+    <menuitem
+        id="menu_ai_environment_insights"
+        name="Environment Insights"
+        parent="menu_sam_ai_config"
+        action="action_ai_environment_insight"
+        sequence="20"/>
+</odoo>
